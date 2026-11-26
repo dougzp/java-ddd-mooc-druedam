@@ -8,26 +8,32 @@ public abstract class Identifier {
 
     public Identifier(String value) {
         ensureValidUuid(value);
-        this.value = value;
-    }
 
-    private void ensureValidUuid(String value) {
-        UUID.fromString(value);
+        this.value = value;
     }
 
     public String value() {
         return value;
     }
 
+    private void ensureValidUuid(String value) throws IllegalArgumentException {
+        UUID.fromString(value);
+    }
+
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         Identifier that = (Identifier) o;
-        return Objects.equals(value, that.value);
+        return value.equals(that.value);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(value);
+        return Objects.hash(value);
     }
 }

@@ -3,19 +3,10 @@
 all: build
 
 build:
-	@./gradlew assemble --warning-mode all
-
-rebuild:
-	@./gradlew clean build
+	@./gradlew build --warning-mode all
 
 test:
-	@./gradlew check --warning-mode all
+	@./gradlew test --warning-mode all
 
 run:
 	@./gradlew :run
-
-set-env:
-	sdk env
-
-install-env:
-	sdk env install

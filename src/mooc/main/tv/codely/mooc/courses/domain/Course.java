@@ -3,49 +3,44 @@ package tv.codely.mooc.courses.domain;
 import java.util.Objects;
 
 public final class Course {
-    private String id;
-    private String name;
-    private String duration;
+    private final CourseId       id;
+    private final CourseName     name;
+    private final CourseDuration duration;
 
-    public Course(String id, String name, String duration) {
-        this.id = id;
-        this.name = name;
+    public Course(CourseId id, CourseName name, CourseDuration duration) {
+        this.id       = id;
+        this.name     = name;
         this.duration = duration;
+    }
+
+    public CourseId id() {
+        return id;
+    }
+
+    public CourseName name() {
+        return name;
+    }
+
+    public CourseDuration duration() {
+        return duration;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         Course course = (Course) o;
-        return Objects.equals(id, course.id) && Objects.equals(name, course.name) && Objects.equals(duration, course.duration);
+        return id.equals(course.id) &&
+               name.equals(course.name) &&
+               duration.equals(course.duration);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(id, name, duration);
-    }
-
-    public String id() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String duration() {
-        return duration;
-    }
-
-    public void setDuration(String duration) {
-        this.duration = duration;
     }
 }

@@ -1,11 +1,8 @@
-
-plugins {
-  id 'org.springframework.boot' version '2.7.18'
-  id 'io.spring.dependency-management' version '1.0.15.RELEASE'
-}
-
+// Common for all projects
 allprojects {
   apply plugin: 'java'
+  apply plugin: 'io.spring.dependency-management'
+  apply plugin: 'org.springframework.boot'
 
   sourceCompatibility = 1.8
   targetCompatibility = 1.8
@@ -20,8 +17,13 @@ allprojects {
     implementation 'com.vlkan.log4j2:log4j2-logstash-layout:0.19'
 
     // Test
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.5.1'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.5.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.3.2'
+    testImplementation 'org.mockito:mockito-core:2.+'
+    testImplementation('com.github.javafaker:javafaker:1.0.1') {
+      exclude group: 'org.yaml', module: 'snakeyaml'
+    }
+    testImplementation 'org.yaml:snakeyaml:1.30'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.3.2'
   }
 
   test {
@@ -32,9 +34,15 @@ allprojects {
     }
   }
 
-  task hello {
+
+  task view_paths {
     doLast { task ->
-      println "I'm $task.project.name"
+      println "$task.project.name"
+      println "------------------"
+      println "Main: $sourceSets.main.java.srcDirTrees"
+      println "   Resources: $sourceSets.main.resources.srcDirTrees"
+      println "Tests: $sourceSets.test.java.srcDirTrees"
+      println "   Resources: $sourceSets.test.resources.srcDirTrees"
     }
   }
 }
@@ -54,36 +62,66 @@ subprojects {
       resources { srcDirs = ['test/resources'] }
     }
   }
+
+  dependencies {
+    implementation('org.springframework.boot:spring-boot-starter-web')
+
+    testImplementation rootProject.sourceSets.main.output
+    testImplementation('org.springframework.boot:spring-boot-starter-test')
+
+    if (project.name != "shared") {
+      implementation project(":shared")
+      testImplementation project(":shared").sourceSets.test.output
+    }
+  }
+
+  bootJar {
+    enabled = false
+  }
+
+  jar {
+    enabled = true
+  }
 }
 
-// Main project (located in app/)
-apply plugin: 'org.springframework.boot'
-apply plugin: 'io.spring.dependency-management'
-apply plugin: 'application'
+// Main project (located in apps/)
+buildscript {
+  repositories {
+    mavenCentral()
+  }
+  dependencies {
+    classpath('org.springframework.boot:spring-boot-gradle-plugin:2.7.18')
+    classpath('io.spring.gradle:dependency-management-plugin:1.0.15.RELEASE')
+  }
+}
 
 sourceSets {
   main {
-    java { srcDirs = ['app/main'] }
-    resources { srcDirs = ['app/main/resources'] }
+    java { srcDirs = ['apps/main'] }
+    resources { srcDirs = ['apps/main/resources'] }
   }
 
   test {
-    java { srcDirs = ['app/test'] }
-    resources { srcDirs = ['app/test/resources'] }
+    java { srcDirs = ['apps/test'] }
+    resources { srcDirs = ['apps/test/resources'] }
   }
+}
+
+apply plugin: 'application'
+
+bootJar {
+  archiveBaseName.set('java-ddd-skeleton')
+  archiveVersion.set('0.0.1')
 }
 
 mainClassName = 'tv.codely.apps.Starter'
 
 dependencies {
-  // Spring Boot dependencies for main project
-  implementation 'org.springframework.boot:spring-boot-starter'
-  implementation 'org.springframework.boot:spring-boot-starter-web'
+  implementation('org.springframework.boot:spring-boot-starter-web')
 
-  // Test dependencies for Spring Boot
-  testImplementation 'org.springframework.boot:spring-boot-starter-test'
-
-  // Project dependencies
-  implementation project(":shared")
+//  implementation project(":shared")
+  implementation project(":backoffice")
   implementation project(":mooc")
+
+  testImplementation('org.springframework.boot:spring-boot-starter-test')
 }
