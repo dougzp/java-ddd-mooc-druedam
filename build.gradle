@@ -64,10 +64,17 @@ subprojects {
   }
 
   dependencies {
-    implementation('org.springframework.boot:spring-boot-starter-web')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.hibernate:hibernate-core:5.4.5.Final'
+    implementation 'org.springframework:spring-orm:5.1.10.RELEASE'
+    implementation 'org.apache.tomcat:tomcat-dbcp:9.0.26'
+    implementation 'com.sun.xml.bind:jaxb-impl:2.1.2'
+    implementation 'javax.xml.bind:jaxb-api:2.3.1'
+
+    runtimeOnly 'mysql:mysql-connector-java:8.0.17'
 
     testImplementation rootProject.sourceSets.main.output
-    testImplementation('org.springframework.boot:spring-boot-starter-test')
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
 
     if (project.name != "shared") {
       implementation project(":shared")
